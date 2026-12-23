@@ -569,6 +569,30 @@ RSpec.describe RuboCop::TargetRuby, :isolated_environment do
           expect(target_ruby.version).to eq default_version
         end
       end
+
+      context 'when .tool-versions aligns the versions with several spaces' do
+        let(:tool_versions) { ['nodejs 14.9.0', 'ruby   3.0.0'] }
+
+        it 'reads it to determine the target ruby version' do
+          expect(target_ruby.version).to eq 3.0
+        end
+      end
+
+      context 'when .tool-versions separates the version with a tab' do
+        let(:tool_versions) { ["nodejs\t14.9.0", "ruby\t3.0.0"] }
+
+        it 'reads it to determine the target ruby version' do
+          expect(target_ruby.version).to eq 3.0
+        end
+      end
+
+      context 'when .tool-versions contains only a tool whose name starts with `ruby`' do
+        let(:tool_versions) { ['ruby-build   3.0.0'] }
+
+        it 'uses the default ruby version' do
+          expect(target_ruby.version).to eq default_version
+        end
+      end
     end
 
     context 'when mise.toml is present' do
